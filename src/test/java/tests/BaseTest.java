@@ -34,12 +34,16 @@ public class BaseTest {
 //        Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setChannel("chrome")
 //                .setHeadless(false)); // channel for browser specify
 
+        // Headless on CI (GitHub sets CI=true, no display there); headed locally.
+        boolean headless = System.getenv("CI") != null;
+        BrowserType.LaunchOptions opts = new BrowserType.LaunchOptions().setHeadless(headless);
+
         if ("firefox".equals(browserName)) {
-            browser = playwright.firefox().launch();
+            browser = playwright.firefox().launch(opts);
         } else if ("safari".equals(browserName)) {
-            browser = playwright.webkit().launch();
+            browser = playwright.webkit().launch(opts);
         } else {
-            browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
+            browser = playwright.chromium().launch(opts);
         }
 
         System.out.println("Running on browser " + browser.browserType().name());

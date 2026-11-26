@@ -44,3 +44,9 @@ tasks.test {
     }
 
 }
+
+// Runs the Playwright CLI, e.g. ./gradlew playwright --args="install --with-deps"
+tasks.register<JavaExec>("playwright") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.microsoft.playwright.CLI")
+}

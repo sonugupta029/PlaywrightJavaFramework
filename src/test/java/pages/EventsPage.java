@@ -35,7 +35,9 @@ public class EventsPage {
 
     public void findEventCard(String titleCard) {
         System.out.println("eventCards " + eventCards);
-        targetCard = eventCards.filter(new Locator.FilterOptions().setHasText(titleCard));
+        // Exact title match, so "Playwright Demo" does not also match "Playwright Demo 1"
+        targetCard = eventCards.filter(new Locator.FilterOptions()
+                .setHas(page.getByText(titleCard, new Page.GetByTextOptions().setExact(true))));
 
         // Actions - like wait, click, etc  default wait is for 30 secs
         // assertThat - assertion by default wait for 5 secs to change wait time globally
