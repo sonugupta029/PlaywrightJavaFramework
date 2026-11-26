@@ -1,0 +1,28 @@
+[
+  {
+    "titlePrefix": "Playwright Demo",
+    "description": "Demo of Playwright",
+    "category": "Workshop",
+    "city": "Bokaro",
+    "venue": "Chas",
+    "dateTime": "2027-10-30T10:00",
+    "price": "101",
+    "totalSeats": "100",
+    "fullName": "Test",
+    "email": "test001@mailinator.com",
+    "phoneNumber": "+911234567890"
+  },
+  {
+    "titlePrefix": "Playwright Demo 1",
+    "description": "Demo of Playwright 1",
+    "category": "Workshop",
+    "city": "Bokaro",
+    "venue": "Chas",
+    "dateTime": "2028-10-30T10:00",
+    "price": "201",
+    "totalSeats": "200",
+    "fullName": "Test 002",
+    "email": "test002@mailinator.com",
+    "phoneNumber": "+911234567890"
+  }
+]

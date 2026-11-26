@@ -1,0 +1,58 @@
+package pages;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+public class EventsPage {
+    Page page;
+    private static final String navEvents = "#nav-events";
+    private static final String eventCard = "event-card";
+    private static final String seat = "seat";
+    private static final String bookNowBtn = "book-now-btn";
+    private Locator eventCards;
+    private Locator targetCard;
+
+
+    public EventsPage(Page page) {
+        this.page = page;
+    }
+
+    public void goToEventsPage() {
+        //setting timeout for specific locator action
+        //page.locator("#nav-events").click(new Locator.ClickOptions().setTimeout(120000));
+        page.locator(navEvents).click();
+    }
+
+    public void waitForEventsToLoad() {
+        //Locator locators = page.locator("#event-card");
+
+        //if devs have added data-testid then can use getByTestId data-testid value can be same as id
+        eventCards = page.getByTestId(eventCard);
+        assertThat(eventCards.first()).isVisible();
+    }
+
+    public void findEventCard(String titleCard) {
+        System.out.println("eventCards " + eventCards);
+        targetCard = eventCards.filter(new Locator.FilterOptions().setHasText(titleCard));
+
+        // Actions - like wait, click, etc  default wait is for 30 secs
+        // assertThat - assertion by default wait for 5 secs to change wait time globally
+        // use PlaywrightAssertions.setDefaultAssertionTimeout for specific element
+        // use new LocatorAssertions.IsVisibleOptions().setTimeout()
+        // assertThat(targetCard).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
+        assertThat(targetCard).isVisible();
+    }
+
+    public int getSeatsCount() {
+        String seatsText = targetCard.getByText(seat).innerText();
+        System.out.println("Seats text is " + seatsText);
+        int seatCount = Integer.parseInt((seatsText.split("seats available")[0]).trim());
+        return seatCount;
+    }
+
+    public void proceedToBooking() {
+        targetCard.getByTestId(bookNowBtn).click();
+    }
+}
