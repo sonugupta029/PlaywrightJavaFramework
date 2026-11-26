@@ -154,20 +154,33 @@ Tests are tagged smoke with `@Test(groups = {"smoke"})`.
 
 ## Test classes
 
-| Class | Uses `BaseTest` | What it covers |
-|---|---|---|
-| `FrameworkBuildDataDrivenTest` | Yes | **Main end-to-end flow**, data-driven from `eventBookingData.json`: log in → create an event as admin → find it on the Events page → book tickets |
-| `FrameworkBuildTest` | Yes | Same flow with page objects, without the data provider |
-| `EventHubBookingPageObjectTest` | Yes | Opens My Bookings, cancels the first booking and checks it is removed |
-| `APITesting` | No | API tests with Playwright's `APIRequestContext`: login, create event, get events |
-| `MockWebTest` | No | Network mocking: `page.route()` returns `events_6.json` instead of the real API; redirects a booking request |
-| `BasicTest` | No | Early learning test — full flow written without page objects, with tracing |
-| `MoreUIValidationTest` | No | Child windows/tabs and form controls on the practice login page |
-| `UIValidationsContinuedTest` | No | Hidden elements, dialogs and screenshots on the AutomationPractice page |
-| `DataProviderDemoTest` | No | Examples of TestNG data providers: arrays, HashMap and JSON |
+### Framework tests
 
-> Classes marked **No** create their own browser and always use Chromium, so `-Dbrowser`
-> has no effect on them. Make a class `extends BaseTest` to use the configured browser.
+These extend `BaseTest` and use page objects, so they follow `config.properties` and the
+`-Dbrowser` / `-Denv` options.
+
+| Class | What it covers |
+|---|---|
+| `FrameworkBuildDataDrivenTest` | **Main end-to-end flow**, data-driven from `eventBookingData.json`: log in → create an event as admin → find it on the Events page → book tickets |
+| `FrameworkBuildTest` | Same flow with page objects, without the data provider |
+| `EventHubBookingPageObjectTest` | Opens My Bookings, cancels the first booking and checks it is removed |
+
+### Learning examples
+
+These were written while learning Playwright, before the framework existed, and are kept for
+reference. Each one sets up its own browser and URLs in the class itself, so they always run on
+Chromium against the URLs written in the test, and **`config.properties`, `-Dbrowser` and
+`-Denv` do not apply to them**. They are not part of the framework design — new tests should
+follow the framework tests above.
+
+| Class | What it demonstrates |
+|---|---|
+| `BasicTest` | The full EventHub flow written without page objects, with tracing |
+| `APITesting` | API tests with Playwright's `APIRequestContext`: login, create event, get events |
+| `MockWebTest` | Network mocking: `page.route()` returns `events_6.json` instead of the real API; redirects a booking request |
+| `MoreUIValidationTest` | Child windows/tabs and form controls on the practice login page |
+| `UIValidationsContinuedTest` | Hidden elements, dialogs and screenshots on the AutomationPractice page |
+| `DataProviderDemoTest` | TestNG data providers: arrays, HashMap and JSON |
 
 ---
 
@@ -246,7 +259,7 @@ Push and pull request runs always use the defaults.
 
 | Problem | Cause / fix |
 |---|---|
-| Tests run on Chromium although `browser=firefox` | You passed `-Dbrowser=chrome`, or the test class does not extend `BaseTest` |
+| Tests run on Chromium although `browser=firefox` | You passed `-Dbrowser=chrome`, or it is one of the learning examples, which do not extend `BaseTest` |
 | `Executable doesn't exist` / browser not found | Run `./gradlew playwright --args="install"` |
 | No pass/fail lines, task shows `UP-TO-DATE` | Gradle skipped unchanged tests — use `./gradlew test --rerun` |
 | `strict mode violation ... resolved to 2 elements` | Locator matches more than one element — make it more specific or use an exact match |
@@ -259,8 +272,10 @@ Push and pull request runs always use the defaults.
 
 - **Shared test data.** Tests create real events and bookings on a shared practice site, so
   results can be affected by data from earlier runs or other users.
-- **Hard-coded login.** `LoginPage` and `APITesting` contain the test account's credentials
-  in code. Moving them to environment variables (and GitHub Secrets for CI) is recommended.
-- **Hard-coded URLs.** `AdminEventsPage` and several older test classes use full URLs
-  instead of `baseURL`, so changing `env` does not affect them.
-- **Only `qa` is a real environment.** `dev.baseurl` points to google.com as a placeholder.
+- **Test account in code.** `LoginPage` logs in with a shared practice account
+  (a public Mailinator test user), so its credentials are kept in the code. For a real
+  application, move credentials to environment variables (and GitHub Secrets for CI).
+- **Admin page URL.** `AdminEventsPage` opens the qa admin URL directly instead of building it
+  from `baseURL`, so that step stays on qa whichever `env` is chosen.
+- **Sample environments.** Only `qa` is a real site. `prod` and `dev` are placeholders that
+  show how environment switching works.
