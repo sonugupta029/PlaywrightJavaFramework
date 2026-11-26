@@ -11,6 +11,11 @@ on:
         type: choice
         default: chrome
         options: [ chrome, firefox, safari ]
+      environment:
+        description: 'Environment to run tests against'
+        type: choice
+        default: qa
+        options: [ qa, prod ]
 
 jobs:
   test:
@@ -28,7 +33,7 @@ jobs:
         run: ./gradlew playwright --args="install --with-deps"
 
       - name: Run tests
-        run: ./gradlew test -Dbrowser=${{ inputs.browser || 'chrome' }}
+        run: ./gradlew test -Dbrowser=${{ inputs.browser || 'chrome' }} -Denv=${{ inputs.environment || 'qa' }}
 
       - name: Upload test report
         if: always()
