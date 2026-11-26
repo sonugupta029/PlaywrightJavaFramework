@@ -21,11 +21,12 @@ public class FrameworkBuildTest extends BaseTest{
         DashboardPage dashboardPage = new DashboardPage(page);
         dashboardPage.waitForEventsToLoad();
 
-        AdminEventsPage adminEventsPage = new AdminEventsPage(page);
+        AdminEventsPage adminEventsPage = new AdminEventsPage(page, baseURL);
         adminEventsPage.goToEventsPage();
 
         // Step 1 - Create event from Admin page
-        String eventTitle = "Playwright Demo";
+        // Unique title, so reruns don't find cards left over from earlier runs
+        String eventTitle = "Playwright Demo" + " " + System.currentTimeMillis();
         adminEventsPage.createEvent(
                 eventTitle,
                 "Demo of Playwright",
@@ -49,6 +50,11 @@ public class FrameworkBuildTest extends BaseTest{
         // Book the ticket for event
         BookingFormPage bookingFormPage = new BookingFormPage(page);
         bookingFormPage.fillAndConfirmBooking("Test", "test001@mailinator.com", "+911234567890");
+
+        // Step 3 - Seat count on the event card should go down after booking
+        int seatsNumAfterBooking = eventsPage.waitForSeatsCountBelow(eventTitle, seatsNumBeforeBooking);
+        Assert.assertTrue(seatsNumAfterBooking < seatsNumBeforeBooking,
+                "Seats before booking: " + seatsNumBeforeBooking + ", after booking: " + seatsNumAfterBooking);
 
 /*
         String bookingRef = page.locator(".booking-ref").innerText();

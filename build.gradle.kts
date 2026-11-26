@@ -17,6 +17,8 @@ dependencies {
     testImplementation("com.microsoft.playwright:playwright:1.64.0")
     testImplementation("org.testng:testng:7.12.0")
     testImplementation("com.jayway.jsonpath:json-path:3.0.0")
+    // Used by DataProviderUtil; declared directly instead of relying on Playwright's copy
+    testImplementation("com.google.code.gson:gson:2.14.0")
     testImplementation(platform("io.qameta.allure:allure-bom:3.0.0"))
     testImplementation("io.qameta.allure:allure-testng")
 
@@ -41,6 +43,7 @@ tasks.test {
             "skipped"
         )
         showStandardStreams = false
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 
 }

@@ -2,6 +2,7 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -52,6 +53,26 @@ public class EventsPage {
         System.out.println("Seats text is " + seatsText);
         int seatCount = Integer.parseInt((seatsText.split("seats available")[0]).trim());
         return seatCount;
+    }
+
+    // The site is slow to update seat counts, so reload the Events page until the
+    // count drops below the given number, trying up to 10 times about a second apart.
+    public int waitForSeatsCountBelow(String titleCard, int seatsBefore) {
+        int seats = seatsBefore;
+        for (int attempt = 0; attempt < 10 && seats >= seatsBefore; attempt++) {
+            if (attempt == 0) {
+                goToEventsPage();
+            } else {
+                page.waitForTimeout(1000);
+                page.reload();
+            }
+            // The site can be slow after a reload, so allow longer than the default 5s
+            eventCards = page.getByTestId(eventCard);
+            assertThat(eventCards.first()).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(15000));
+            findEventCard(titleCard);
+            seats = getSeatsCount();
+        }
+        return seats;
     }
 
     public void proceedToBooking() {

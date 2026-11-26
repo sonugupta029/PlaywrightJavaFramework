@@ -17,7 +17,7 @@ data-driven tests from JSON, and runs on GitHub Actions on every push and pull r
 | Playwright for Java | 1.64.0 | Browser automation (Chromium, Firefox, WebKit) and API calls |
 | TestNG | 7.12.0 | Test framework, suites, groups, data providers |
 | Allure TestNG | 3.0.0 (BOM) | Test results for Allure reports |
-| JsonPath / Gson | 3.0.0 / via Playwright | Reading JSON test data and API responses |
+| JsonPath / Gson | 3.0.0 / 2.14.0 | Reading JSON test data and API responses |
 
 ---
 
@@ -112,7 +112,8 @@ Command-line values take priority over the file:
 | `firefox` | Firefox |
 | `safari` | WebKit (Safari's engine) |
 
-> **Note:** any value that is not exactly `firefox` or `safari` (lower case) falls back to Chromium.
+> **Note:** the value is not case-sensitive (`Firefox` works too); anything other than `firefox` or
+> `safari` falls back to Chromium.
 > Gradle runs tests in a separate JVM, so `build.gradle.kts` forwards `-Dbrowser` and `-Denv`
 > to the tests — keep those lines if you change the test task.
 
@@ -161,9 +162,12 @@ These extend `BaseTest` and use page objects, so they follow `config.properties`
 
 | Class | What it covers |
 |---|---|
-| `FrameworkBuildDataDrivenTest` | **Main end-to-end flow**, data-driven from `eventBookingData.json`: log in → create an event as admin → find it on the Events page → book tickets |
+| `FrameworkBuildDataDrivenTest` | **Main end-to-end flow**, data-driven from `eventBookingData.json`: log in → create an event as admin → find it on the Events page → book tickets → check the seat count went down |
 | `FrameworkBuildTest` | Same flow with page objects, without the data provider |
 | `EventHubBookingPageObjectTest` | Opens My Bookings, cancels the first booking and checks it is removed |
+
+Each run adds a timestamp to the event title (for example `Playwright Demo 1764151234567`), so
+reruns never find events left over from earlier runs. `BaseTest` closes the browser after every test.
 
 ### Learning examples
 
@@ -228,6 +232,8 @@ follow the framework tests above.
 | Playwright trace | `trace.zip` (from tests that enable tracing) | `./gradlew playwright --args="show-trace trace.zip"` |
 | Screenshots | Project root `*.png` | Written by `UIValidationsContinuedTest` |
 
+`trace.zip`, `*.png` and `.idea/` are listed in `.gitignore`, so generated files stay out of git.
+
 To see your `System.out.println` output in the terminal, set `showStandardStreams = true` in
 the `testLogging` block of `build.gradle.kts`.
 
@@ -270,12 +276,11 @@ Push and pull request runs always use the defaults.
 
 ## Known limitations
 
-- **Shared test data.** Tests create real events and bookings on a shared practice site, so
-  results can be affected by data from earlier runs or other users.
+- **Shared test data.** Tests create real events and bookings on a shared practice site. Unique
+  titles keep runs apart, but the events and bookings are not cleaned up afterwards, and the site
+  can be slow to update seat counts (the test reloads for up to about 10 seconds).
 - **Test account in code.** `LoginPage` logs in with a shared practice account
   (a public Mailinator test user), so its credentials are kept in the code. For a real
   application, move credentials to environment variables (and GitHub Secrets for CI).
-- **Admin page URL.** `AdminEventsPage` opens the qa admin URL directly instead of building it
-  from `baseURL`, so that step stays on qa whichever `env` is chosen.
 - **Sample environments.** Only `qa` is a real site. `prod` and `dev` are placeholders that
   show how environment switching works.

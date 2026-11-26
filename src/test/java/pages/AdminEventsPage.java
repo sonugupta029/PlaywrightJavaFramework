@@ -3,9 +3,14 @@ package pages;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 
+import java.net.URI;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 public class AdminEventsPage {
 
     Page page;
+    String baseURL;
     private static final String EVENT_TITLE = "#event-title-input";
     private static final String ADMIN_EVENT_FORM = "#admin-event-form textarea";
     private static final String CATEGORY = "Category";
@@ -17,12 +22,14 @@ public class AdminEventsPage {
     private static final String SUCCESS_TOAST = "Event Created!";
 
 
-    public AdminEventsPage(Page page){
+    public AdminEventsPage(Page page, String baseURL){
         this.page = page;
+        this.baseURL = baseURL;
     }
 
     public void goToEventsPage(){
-        page.navigate("https://eventhub.rahulshettyacademy.com/admin/events");
+        // Same host as baseURL (e.g. .../login -> .../admin/events), so it follows the chosen env
+        page.navigate(URI.create(baseURL).resolve("/admin/events").toString());
     }
 
     public void createEvent(String title, String description, String category, String city,
@@ -49,6 +56,6 @@ public class AdminEventsPage {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("+ Add Event")).click();
 
         // use getByText if you don't care where the text is like a toast message
-        page.getByText(SUCCESS_TOAST).isVisible();
+        assertThat(page.getByText(SUCCESS_TOAST)).isVisible();
     }
 }

@@ -1,12 +1,12 @@
 package tests;
 
+import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import pages.*;
 import utils.DataProviderUtil;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 public class FrameworkBuildDataDrivenTest extends BaseTest {
@@ -27,11 +27,12 @@ public class FrameworkBuildDataDrivenTest extends BaseTest {
         DashboardPage dashboardPage = new DashboardPage(page);
         dashboardPage.waitForEventsToLoad();
 
-        AdminEventsPage adminEventsPage = new AdminEventsPage(page);
+        AdminEventsPage adminEventsPage = new AdminEventsPage(page, baseURL);
         adminEventsPage.goToEventsPage();
 
         // Step 1 - Create event from Admin page
-        String eventTitle = data.get("titlePrefix");
+        // Unique title, so reruns don't find cards left over from earlier runs
+        String eventTitle = data.get("titlePrefix") + " " + System.currentTimeMillis();
         adminEventsPage.createEvent(
                 eventTitle,
                 data.get("description"),
@@ -55,6 +56,11 @@ public class FrameworkBuildDataDrivenTest extends BaseTest {
         // Book the ticket for event
         BookingFormPage bookingFormPage = new BookingFormPage(page);
         bookingFormPage.fillAndConfirmBooking(data.get("fullName"), data.get("email"), data.get("phoneNumber"));
+
+        // Step 3 - Seat count on the event card should go down after booking
+        int seatsNumAfterBooking = eventsPage.waitForSeatsCountBelow(eventTitle, seatsNumBeforeBooking);
+        Assert.assertTrue(seatsNumAfterBooking < seatsNumBeforeBooking,
+                "Seats before booking: " + seatsNumBeforeBooking + ", after booking: " + seatsNumAfterBooking);
 
 /*
         String bookingRef = page.locator(".booking-ref").innerText();

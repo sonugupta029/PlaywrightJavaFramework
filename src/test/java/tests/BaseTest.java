@@ -19,9 +19,10 @@ public class BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void setUp() throws IOException {
 
-        FileInputStream fis = new FileInputStream("src/test/resources/config.properties");
         Properties prop = new Properties();
-        prop.load(fis);
+        try (FileInputStream fis = new FileInputStream("src/test/resources/config.properties")) {
+            prop.load(fis);
+        }
         String browserName = System.getProperty("browser") != null ? System.getProperty("browser")
                 : prop.getProperty("browser");
         String envName = System.getProperty("env") != null ? System.getProperty("env")
@@ -38,9 +39,9 @@ public class BaseTest {
         boolean headless = System.getenv("CI") != null;
         BrowserType.LaunchOptions opts = new BrowserType.LaunchOptions().setHeadless(headless);
 
-        if ("firefox".equals(browserName)) {
+        if ("firefox".equalsIgnoreCase(browserName)) {
             browser = playwright.firefox().launch(opts);
-        } else if ("safari".equals(browserName)) {
+        } else if ("safari".equalsIgnoreCase(browserName)) {
             browser = playwright.webkit().launch(opts);
         } else {
             browser = playwright.chromium().launch(opts);
@@ -58,8 +59,15 @@ public class BaseTest {
 
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
+        // Close the browser and Playwright after every test so runs don't leak processes.
+        if (browser != null) {
+            browser.close();
+        }
+        if (playwright != null) {
+            playwright.close();
+        }
         // Stop tracing and export it into a zip archive.
 //        context.tracing().stop(new Tracing.StopOptions()
 //                .setPath(Paths.get("trace.zip")));
